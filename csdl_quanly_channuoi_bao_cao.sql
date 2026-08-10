@@ -1,0 +1,247 @@
+-- ============================================================================
+-- CƠ SỞ DỮ LIỆU: QUẢN LÝ CHĂN NUÔI
+-- File cấu trúc khớp với chức năng hiện có của website.
+-- Charset utf8mb4 giúp hiển thị đúng tiếng Việt.
+-- ============================================================================
+
+CREATE DATABASE IF NOT EXISTS `quanly_channuoi`
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `quanly_channuoi`;
+
+-- 1. Danh mục đơn vị tính
+CREATE TABLE IF NOT EXISTS `donvitinh` (
+  `MADVT` INT NOT NULL AUTO_INCREMENT,
+  `TENDVT` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`MADVT`),
+  UNIQUE KEY `UK_donvitinh_TENDVT` (`TENDVT`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 2. Danh mục chức vụ
+CREATE TABLE IF NOT EXISTS `chucvu` (
+  `MACV` INT NOT NULL AUTO_INCREMENT,
+  `TENCV` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`MACV`),
+  UNIQUE KEY `UK_chucvu_TENCV` (`TENCV`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 3. Nhân viên / tài khoản đăng nhập
+CREATE TABLE IF NOT EXISTS `nhanvien` (
+  `MANV` INT NOT NULL AUTO_INCREMENT,
+  `TENNV` VARCHAR(100) NOT NULL,
+  `NGAYSINH` DATE DEFAULT NULL,
+  `GIOITINH` VARCHAR(10) DEFAULT NULL,
+  `DIACHI` VARCHAR(255) DEFAULT NULL,
+  `EMAIL` VARCHAR(100) DEFAULT NULL,
+  `SDT` VARCHAR(20) DEFAULT NULL,
+  `TAIKHOAN` VARCHAR(50) NOT NULL,
+  `MATKHAU` VARCHAR(255) NOT NULL,
+  `TRANGTHAI` TINYINT NOT NULL DEFAULT 1 COMMENT '1: hoạt động, 0: ngưng hoạt động',
+  `MACV` INT DEFAULT NULL,
+  PRIMARY KEY (`MANV`),
+  UNIQUE KEY `UK_nhanvien_TAIKHOAN` (`TAIKHOAN`),
+  CONSTRAINT `FK_nhanvien_chucvu`
+    FOREIGN KEY (`MACV`) REFERENCES `chucvu` (`MACV`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. Chuồng nuôi. KHUVUC dùng làm tên/mã hiển thị của chuồng (ví dụ: A01, B02).
+CREATE TABLE IF NOT EXISTS `chuongnuoi` (
+  `MACHUONG` INT NOT NULL AUTO_INCREMENT,
+  `KHUVUC` VARCHAR(100) NOT NULL,
+  `SUCCHUA` INT NOT NULL DEFAULT 0,
+  `TRANGTHAI` VARCHAR(50) NOT NULL DEFAULT 'Trống',
+  PRIMARY KEY (`MACHUONG`),
+  UNIQUE KEY `UK_chuongnuoi_KHUVUC` (`KHUVUC`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 5. Loại heo
+CREATE TABLE IF NOT EXISTS `loai_heo` (
+  `MALOAIHEO` INT NOT NULL AUTO_INCREMENT,
+  `TENLOAIHEO` VARCHAR(100) NOT NULL,
+  PRIMARY KEY (`MALOAIHEO`),
+  UNIQUE KEY `UK_loai_heo_TENLOAIHEO` (`TENLOAIHEO`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Đợt nuôi: mỗi đợt được gán vào một chuồng.
+CREATE TABLE IF NOT EXISTS `dotnuoi` (
+  `MADOT` INT NOT NULL AUTO_INCREMENT,
+  `NGAYBATDAU` DATE NOT NULL,
+  `NGAYXUATDUKIEN` DATE DEFAULT NULL,
+  `NGAYXUATTHUCTE` DATE DEFAULT NULL,
+  `SOLUONGHEO` INT NOT NULL DEFAULT 0,
+  `DONGIAGIONG` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `TRANGTHAI` VARCHAR(50) NOT NULL DEFAULT 'Đang nuôi',
+  `MACHUONG` INT DEFAULT NULL,
+  PRIMARY KEY (`MADOT`),
+  KEY `IX_dotnuoi_MACHUONG` (`MACHUONG`),
+  CONSTRAINT `FK_dotnuoi_chuongnuoi`
+    FOREIGN KEY (`MACHUONG`) REFERENCES `chuongnuoi` (`MACHUONG`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. Heo/đàn heo thuộc đợt nuôi.
+-- Website lưu một dòng đại diện cho đàn heo của một đợt để theo dõi tổng trọng lượng.
+CREATE TABLE IF NOT EXISTS `heo` (
+  `MAHEO` INT NOT NULL AUTO_INCREMENT,
+  `MALOAIHEO` INT NOT NULL,
+  `MACHUONG` INT DEFAULT NULL,
+  `MADOT` INT DEFAULT NULL,
+  `NGAYSINH` DATE DEFAULT NULL,
+  `TRONGLUONG` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `DON_GIA_HEO` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `TRANGTHAI` VARCHAR(100) NOT NULL DEFAULT 'Đang nuôi',
+  PRIMARY KEY (`MAHEO`),
+  KEY `IX_heo_MACHUONG` (`MACHUONG`),
+  KEY `IX_heo_MADOT` (`MADOT`),
+  CONSTRAINT `FK_heo_loaiheo`
+    FOREIGN KEY (`MALOAIHEO`) REFERENCES `loai_heo` (`MALOAIHEO`),
+  CONSTRAINT `FK_heo_chuongnuoi`
+    FOREIGN KEY (`MACHUONG`) REFERENCES `chuongnuoi` (`MACHUONG`) ON DELETE SET NULL,
+  CONSTRAINT `FK_heo_dotnuoi`
+    FOREIGN KEY (`MADOT`) REFERENCES `dotnuoi` (`MADOT`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 8. Nhật ký biến động của đợt nuôi (trọng lượng, hao hụt, lượng cám).
+CREATE TABLE IF NOT EXISTS `chitietdotnuoi` (
+  `STTCTDN` INT NOT NULL AUTO_INCREMENT,
+  `MADOT` INT NOT NULL,
+  `NGAYGHINHAN` DATE NOT NULL,
+  `TRONGLUONGBINHQUAN` DECIMAL(10,2) DEFAULT NULL,
+  `SOLUONGHAOHUT` INT NOT NULL DEFAULT 0,
+  `LUONGCAMTIEUTHU` DECIMAL(10,2) DEFAULT NULL,
+  `GHICHUBIENDONG` TEXT DEFAULT NULL,
+  PRIMARY KEY (`STTCTDN`),
+  KEY `IX_chitietdotnuoi_MADOT` (`MADOT`),
+  CONSTRAINT `FK_chitietdotnuoi_dotnuoi`
+    FOREIGN KEY (`MADOT`) REFERENCES `dotnuoi` (`MADOT`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 9. Danh mục vật tư tồn kho.
+CREATE TABLE IF NOT EXISTS `vattu` (
+  `MAVT` INT NOT NULL AUTO_INCREMENT,
+  `TENVT` VARCHAR(150) NOT NULL,
+  `LOAIVATTU` VARCHAR(100) DEFAULT NULL,
+  `SOLUONGTON` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `DONGIABUON` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `MADVT` INT DEFAULT NULL,
+  PRIMARY KEY (`MAVT`),
+  KEY `IX_vattu_MADVT` (`MADVT`),
+  CONSTRAINT `FK_vattu_donvitinh`
+    FOREIGN KEY (`MADVT`) REFERENCES `donvitinh` (`MADVT`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. Phiếu nhập kho vật tư.
+CREATE TABLE IF NOT EXISTS `phieunhapvattu` (
+  `MAPN` INT NOT NULL AUTO_INCREMENT,
+  `NGAYNHAP` DATE NOT NULL,
+  `MANV` INT DEFAULT NULL,
+  PRIMARY KEY (`MAPN`),
+  KEY `IX_phieunhapvattu_MANV` (`MANV`),
+  CONSTRAINT `FK_phieunhapvattu_nhanvien`
+    FOREIGN KEY (`MANV`) REFERENCES `nhanvien` (`MANV`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 11. Các mặt hàng của một phiếu nhập.
+CREATE TABLE IF NOT EXISTS `ctphieunhapvattu` (
+  `STTCTPN` INT NOT NULL AUTO_INCREMENT,
+  `MAPN` INT NOT NULL,
+  `MAVT` INT NOT NULL,
+  `SOLUONGNHAP` DECIMAL(10,2) NOT NULL,
+  `DONGIANHAP` DECIMAL(15,2) NOT NULL,
+  `NGAYSX` DATE DEFAULT NULL,
+  `NGAYHSD` DATE DEFAULT NULL,
+  PRIMARY KEY (`STTCTPN`),
+  KEY `IX_ctphieunhapvattu_MAPN` (`MAPN`),
+  KEY `IX_ctphieunhapvattu_MAVT` (`MAVT`),
+  CONSTRAINT `FK_ctphieunhapvattu_phieunhap`
+    FOREIGN KEY (`MAPN`) REFERENCES `phieunhapvattu` (`MAPN`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ctphieunhapvattu_vattu`
+    FOREIGN KEY (`MAVT`) REFERENCES `vattu` (`MAVT`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 12. Lô vật tư. Tồn lô và hạn sử dụng là cơ sở xuất kho theo FEFO.
+CREATE TABLE IF NOT EXISTS `chitietvattu` (
+  `maCTVatTu` INT NOT NULL AUTO_INCREMENT,
+  `maVT` INT NOT NULL,
+  `maPN` INT DEFAULT NULL,
+  `soLuongNhap` DECIMAL(10,2) NOT NULL,
+  `soLuongTonCTVT` DECIMAL(10,2) NOT NULL,
+  `donGiaNhap` DECIMAL(15,2) NOT NULL,
+  `ngaySX` DATE DEFAULT NULL,
+  `ngayHSD` DATE DEFAULT NULL,
+  PRIMARY KEY (`maCTVatTu`),
+  KEY `IX_chitietvattu_maVT_ngayHSD` (`maVT`, `ngayHSD`),
+  KEY `IX_chitietvattu_maPN` (`maPN`),
+  CONSTRAINT `FK_chitietvattu_vattu`
+    FOREIGN KEY (`maVT`) REFERENCES `vattu` (`MAVT`),
+  CONSTRAINT `FK_chitietvattu_phieunhap`
+    FOREIGN KEY (`maPN`) REFERENCES `phieunhapvattu` (`MAPN`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13. Phiếu xuất dùng vật tư cho một đợt nuôi.
+CREATE TABLE IF NOT EXISTS `phieusudungvattu` (
+  `MAPSD` INT NOT NULL AUTO_INCREMENT,
+  `NGAYSUDUNG` DATE NOT NULL,
+  `MADOT` INT NOT NULL,
+  `MANV` INT DEFAULT NULL,
+  PRIMARY KEY (`MAPSD`),
+  KEY `IX_phieusudungvattu_MADOT` (`MADOT`),
+  KEY `IX_phieusudungvattu_MANV` (`MANV`),
+  CONSTRAINT `FK_phieusudungvattu_dotnuoi`
+    FOREIGN KEY (`MADOT`) REFERENCES `dotnuoi` (`MADOT`) ON DELETE CASCADE,
+  CONSTRAINT `FK_phieusudungvattu_nhanvien`
+    FOREIGN KEY (`MANV`) REFERENCES `nhanvien` (`MANV`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14. Chi tiết vật tư đã xuất dùng; liên kết tới đúng lô vật tư.
+CREATE TABLE IF NOT EXISTS `ctphieusudung` (
+  `STTCTSD` INT NOT NULL AUTO_INCREMENT,
+  `MAPSD` INT NOT NULL,
+  `maCTVatTu` INT NOT NULL,
+  `SOLUONGXUAT` DECIMAL(10,2) NOT NULL,
+  `ghiChu` TEXT DEFAULT NULL,
+  PRIMARY KEY (`STTCTSD`),
+  KEY `IX_ctphieusudung_MAPSD` (`MAPSD`),
+  KEY `IX_ctphieusudung_maCTVatTu` (`maCTVatTu`),
+  CONSTRAINT `FK_ctphieusudung_phieusudung`
+    FOREIGN KEY (`MAPSD`) REFERENCES `phieusudungvattu` (`MAPSD`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ctphieusudung_chitietvattu`
+    FOREIGN KEY (`maCTVatTu`) REFERENCES `chitietvattu` (`maCTVatTu`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 15. Phiếu xuất bán heo.
+CREATE TABLE IF NOT EXISTS `phieuxuatban` (
+  `MAPXB` INT NOT NULL AUTO_INCREMENT,
+  `NGAYXUAT` DATE NOT NULL,
+  `TONGTIENXUATBAN` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `MANV` INT DEFAULT NULL,
+  PRIMARY KEY (`MAPXB`),
+  KEY `IX_phieuxuatban_MANV` (`MANV`),
+  CONSTRAINT `FK_phieuxuatban_nhanvien`
+    FOREIGN KEY (`MANV`) REFERENCES `nhanvien` (`MANV`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 16. Chi tiết xuất bán: mỗi dòng gắn với một đợt nuôi.
+CREATE TABLE IF NOT EXISTS `ctxuatban` (
+  `STTCTXB` INT NOT NULL AUTO_INCREMENT,
+  `MAPXB` INT NOT NULL,
+  `MADOT` INT DEFAULT NULL,
+  `PHANLOAIHEO` VARCHAR(100) DEFAULT NULL,
+  `SOLUONGXUATBAN` INT NOT NULL,
+  `TRONGLUONGXUAT` DECIMAL(10,2) DEFAULT NULL,
+  `DON_GIA_XUAT` DECIMAL(15,2) NOT NULL,
+  `THANHTIENXUAT` DECIMAL(15,2) NOT NULL,
+  PRIMARY KEY (`STTCTXB`),
+  KEY `IX_ctxuatban_MAPXB` (`MAPXB`),
+  KEY `IX_ctxuatban_MADOT` (`MADOT`),
+  CONSTRAINT `FK_ctxuatban_phieuxuatban`
+    FOREIGN KEY (`MAPXB`) REFERENCES `phieuxuatban` (`MAPXB`) ON DELETE CASCADE,
+  CONSTRAINT `FK_ctxuatban_dotnuoi`
+    FOREIGN KEY (`MADOT`) REFERENCES `dotnuoi` (`MADOT`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 17. Nhật ký hoạt động hệ thống.
+CREATE TABLE IF NOT EXISTS `nhatkyhethong` (
+  `MANHATKY` INT NOT NULL AUTO_INCREMENT,
+  `NOIDUNG` TEXT NOT NULL,
+  `NGAYTAO` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`MANHATKY`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
