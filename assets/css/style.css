@@ -1,0 +1,105 @@
+/* ==========================================================================
+   GIAO DIỆN CHUẨN: SIDEBAR RÊU TỐI - NỘI DUNG SÁNG - Ô NHẬP NỀN TRẮNG
+   ========================================================================== */
+:root {
+    --sidebar-bg: #17362b;      /* Xanh rêu đậm */
+    --sidebar-text: #ffffff;    /* ĐỔI THÀNH MÀU TRẮNG TINH ĐỂ NỔI BẬT */
+    --primary: #2e8b57;         /* Xanh lá chăn nuôi */
+    --bg-body: #edf3e9;         /* Nền xanh lá nhạt */
+    --bg-white: #fffdf7;        /* Nền kem nhẹ */
+    --text-dark: #20342a;       /* Xanh than đậm */
+    --border-color: #d5e2d1;    /* Viền xanh nhạt */
+    --danger: #e74c3c;          /* Đỏ cảnh báo */
+}
+
+body { background: radial-gradient(circle at 8% 5%, #d8ebcc 0, transparent 30%), radial-gradient(circle at 90% 20%, #f3e2b7 0, transparent 28%), linear-gradient(135deg, #edf3e9, #e3eee0) !important; color: var(--text-dark) !important; font-family: 'Inter', sans-serif; margin: 0; overflow-x: hidden; }
+h1, h2, h3, h4, h5, h6, p, span, div { color: var(--text-dark); }
+
+.admin-layout { display: flex; min-height: 100vh; }
+
+/* --- 1. SIDEBAR (MENU TRÁI) --- */
+.sidebar { width: 80px; background-color: var(--sidebar-bg); display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 1000; transition: 0.3s ease; }
+.sidebar:hover, .sidebar.force-expand { width: 270px; box-shadow: 5px 0 15px rgba(0,0,0,0.2); }
+.sidebar-logo-container { height: 75px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #1e2f24; }
+.sidebar-logo { opacity: 0; width: 0; transition: 0.3s; }
+.sidebar-logo img { max-height: 45px; }
+.sidebar:hover .sidebar-logo, .sidebar.force-expand .sidebar-logo { opacity: 1; width: auto; }
+
+.hamburger-btn { width: 30px; height: 20px; background: transparent; border: none; padding: 0; display: flex; flex-direction: column; justify-content: space-between; margin: 0 auto; }
+.sidebar:hover .hamburger-btn, .sidebar.force-expand .hamburger-btn { margin: 0; }
+.hamburger-btn span { display: block; width: 100%; height: 3px; background-color: var(--primary); border-radius: 3px; transition: 0.3s; }
+.sidebar:hover .hamburger-btn span:nth-child(1), .sidebar.force-expand .hamburger-btn span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.sidebar:hover .hamburger-btn span:nth-child(2), .sidebar.force-expand .hamburger-btn span:nth-child(2) { opacity: 0; }
+.sidebar:hover .hamburger-btn span:nth-child(3), .sidebar.force-expand .hamburger-btn span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+.sidebar-menu { padding: 15px 0; list-style: none; margin: 0; }
+/* Chỉnh độ sáng chữ Nav */
+.sidebar-menu li a { display: flex; align-items: center; padding: 15px 20px; color: var(--sidebar-text) !important; text-decoration: none !important; font-weight: 600; white-space: nowrap; transition: 0.2s; border-left: 4px solid transparent; }
+.sidebar-menu li a span { color: inherit !important; }
+/* Chỉnh độ sáng icon Nav */
+.sidebar-menu li a img { width: 24px; height: 24px; margin-left: 5px; margin-right: 20px; opacity: 0.9; filter: brightness(1.2); transition: 0.3s; }
+
+.sidebar-menu li a:hover, .sidebar-menu li a.active { background-color: #1e2f24; color: var(--primary) !important; border-left-color: var(--primary); }
+.sidebar-menu li a:hover img, .sidebar-menu li a.active img { opacity: 1; filter: drop-shadow(0 0 5px rgba(39, 174, 96, 0.5)); }
+.menu-text { opacity: 0; transition: 0.3s; }
+.sidebar:hover .menu-text, .sidebar.force-expand .menu-text { opacity: 1; }
+
+/* --- 2. HEADER & FOOTER --- */
+.main-wrapper { flex: 1; margin-left: 80px; display: flex; flex-direction: column; transition: margin-left 0.3s ease; }
+.topbar { height: 75px; background: linear-gradient(90deg, #fffdf7, #edf5e8); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; position: sticky; top: 0; z-index: 999; }
+.footer { background-color: var(--bg-white); border-top: 1px solid var(--border-color); padding: 15px 0; margin-top: auto; color: var(--text-dark); }
+
+.logout-btn { border: 1px solid var(--danger); color: var(--danger) !important; padding: 6px 18px; border-radius: 6px; text-decoration: none !important; font-weight: 600; transition: 0.3s; margin-left: 15px; }
+.logout-btn:hover { background-color: var(--danger); color: #fff !important; }
+
+/* --- 3. BẢNG DỮ LIỆU & THẺ --- */
+.content-area { padding: 30px; }
+.card, .table-responsive { background-color: var(--bg-white) !important; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 7px 18px rgba(38,79,48,0.09); margin-bottom: 1.5rem; }
+.card.bg-primary { background-color: #0d6efd !important; }
+.card.bg-secondary { background-color: #6c757d !important; }
+.card.bg-success { background-color: #198754 !important; }
+.card.bg-danger { background-color: #dc3545 !important; }
+
+.table { color: #000 !important; margin-bottom: 0; }
+.table thead th { background-color: #e4efdf !important; color: #20342a !important; border-bottom: 2px solid var(--primary) !important; border-top: none; padding: 15px; font-weight: bold; }
+.table td { background-color: var(--bg-white) !important; border-bottom: 1px solid var(--border-color) !important; vertical-align: middle; padding: 12px 15px; color: #20342a !important; }
+.table-hover tbody tr:hover td { background-color: #f1f6e9 !important; }
+
+/* --- 4. Ô NHẬP LIỆU & MODAL --- */
+.modal-content { background-color: var(--bg-white) !important; border: none; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+.modal-header { border-bottom: 1px solid var(--border-color) !important; }
+.modal-footer { border-top: 1px solid var(--border-color) !important; }
+
+.form-control, .form-select {
+    background-color: #ffffff !important;  
+    border: 1px solid #ced4da !important;  
+    color: #000000 !important;             
+    border-radius: 8px; padding: 10px 15px;
+}
+.form-control:focus, .form-select:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2) !important; }
+.form-control::placeholder { color: #6c757d !important; }
+.form-label, label { color: #1f2937 !important; font-weight: 600; }
+.form-hint { color: #6b7280 !important; font-size: .8rem; margin-top: .3rem; }
+.chuong-name { color: #111827 !important; font-weight: 700; }
+
+/* NÚT BẤM */
+.btn-primary, .btn-success { background-color: var(--primary) !important; color: #fff !important; border: none; font-weight: bold; }
+.btn-outline-primary { border-color: var(--primary) !important; color: var(--primary) !important; }
+.btn-outline-primary:hover { background-color: var(--primary) !important; color: #fff !important; }
+.btn-outline-danger { border-color: var(--danger) !important; color: var(--danger) !important; }
+.btn-outline-danger:hover { background-color: var(--danger) !important; color: #fff !important; }
+
+/* LOGIN */
+.login-body { min-height: 100vh; height: auto; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(circle at 15% 20%, rgba(94,164,80,.34), transparent 28%), radial-gradient(circle at 85% 80%, rgba(233,179,78,.28), transparent 30%), linear-gradient(135deg, #0d241b, #17362b 52%, #2f5637) !important; overflow: hidden; }
+.login-body::before, .login-body::after { content: ''; position: fixed; border-radius: 50%; border: 1px solid rgba(143,255,181,.2); pointer-events: none; }
+.login-body::before { width: 560px; height: 560px; top: -270px; right: -140px; }
+.login-body::after { width: 430px; height: 430px; bottom: -250px; left: -130px; }
+.login-card { width: 420px; padding: 40px 30px; color: #fff; border: 3px solid transparent !important; border-radius: 18px; background: linear-gradient(#112d22, #0d221a) padding-box, conic-gradient(from var(--led-angle), #6cff83, #e9b34e, #70e1ff, #6cff83) border-box !important; box-shadow: 0 0 16px rgba(108,255,131,.5), 0 0 44px rgba(112,225,255,.18), 0 20px 48px rgba(0,0,0,.42); animation: led-border 4s linear infinite; }
+.login-card-content, .login-card-content div, .login-card-content p { color: #ecf9e9; }
+.login-card .form-label { color: #d9f4d4 !important; }
+.login-card .form-control { background: rgba(255,255,255,.1) !important; border-color: rgba(173,255,186,.38) !important; color: #fff !important; }
+.login-card .form-control::placeholder { color: #c5d8c6 !important; }
+.login-card .form-control:focus { border-color: #74ff99 !important; box-shadow: 0 0 0 3px rgba(116,255,153,.18) !important; }
+.login-card .btn-primary { background: linear-gradient(90deg, #2e8b57, #59b96f) !important; box-shadow: 0 5px 14px rgba(24,126,70,.35); }
+@property --led-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes led-border { to { --led-angle: 360deg; } }
